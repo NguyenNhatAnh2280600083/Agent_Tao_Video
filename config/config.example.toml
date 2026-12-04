@@ -1,0 +1,41 @@
+# Cấu hình ứng dụng. Đường dẫn tương đối tính từ thư mục dự án.
+
+[sheet]
+spreadsheet_id = "1qqLguJZKNreKY3blA2i7SrdpGsuAkZI0PnFkvb4wcvs"
+gid = "0"
+tab_name = "Trang tính1"
+
+[paths]
+data_dir = "data"
+
+[flow]
+# URL ghi trong tài liệu trợ giúp chính thức (kiểm tra ngày 29/11/2026).
+url = "https://labs.google/fx/tools/flow"
+browser_channel = "chrome"          # dùng Google Chrome đã cài trên máy
+step_timeout_seconds = 30
+submit_confirm_timeout_seconds = 90  # chờ thẻ kết quả mới sau khi bấm tạo
+generation_timeout_seconds = 900
+selectors_file = "config/flow_selectors.json"
+
+[limits]
+max_attempts_per_scene = 2
+max_attempts_per_job = 20
+credit_budget_per_job = 200
+
+[voice]
+# So giọng đọc giữa các clip (chỉ cảnh báo, không tự tạo lại, không tốn credit).
+# Cần chạy một lần: chay.ps1 voice-model-install (tải ~28 MB). Chưa tải thì bước này tự bỏ qua.
+enabled = true
+threshold = 0.55   # cosine; thấp hơn giọng chủ đạo thì báo "khác giọng". Chỉnh theo clip Flow thật.
+
+# Cảnh thử cho Mốc 1. Đây là prompt thử đường ống, KHÔNG phải kết quả phân tích video nguồn.
+# model / resolution / duration là ĐỀ XUẤT theo tài liệu; phải đối chiếu với giao diện thật.
+[test_scene]
+scene_id = "scene_01"
+model = "Omni 1.2 Flash"
+resolution = "360p"
+duration_seconds = 4
+aspect_ratio = "9:16"
+outputs = 1
+expect_audio = true
+prompt = """Vertical close-up in a bright Vietnamese home kitchen, soft daylight from a window on the left. Only the two hands of a Vietnamese home cook are visible. The hands place five fresh whole red strawberries with green stems one by one onto a clean light wooden cutting board. At the end all five unwashed strawberries rest on the board and the hands move out of frame. Static camera, 45-degree top-down angle. Natural kitchen sounds only, no speech, no music, no on-screen text."""

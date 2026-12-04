@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# data/ chua profile trinh duyet (phien dang nhap Google) - TUYET DOI khong chia se
+data/
+config/config.toml
+# Cau hinh rieng tren may (thu muc du lieu...), khong dua vao Git
+config/local_settings.json
+.venv-voice/
+.venv-voxcpm/
+.venv*/
+*.log

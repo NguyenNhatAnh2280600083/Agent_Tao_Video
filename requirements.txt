@@ -1,0 +1,9 @@
+playwright==1.65.2
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pytest==9.2.0
+httpx==0.29.0
+yt-dlp==2026.11.23
+sherpa-onnx==2.0.3
+numpy==2.5.5

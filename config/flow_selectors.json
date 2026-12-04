@@ -1,0 +1,225 @@
+{
+  "_ghi_chu": [
+    "Mỗi khóa là danh sách ứng viên locator, thử lần lượt. Ứng viên phải khớp ĐÚNG 1 phần tử hiển thị.",
+    "Nhãn tiếng Việt lấy từ ảnh chụp giao diện Flow thật (flow.google.com) ngày 30/11/2026: trang chủ, trang dự án, bảng cài đặt, danh sách model, menu chuột phải của ô video.",
+    "CHƯA THẤY TRÊN GIAO DIỆN THẬT: ô kết quả lúc đang tạo và lúc thất bại (tile_failed là phỏng đoán). Chỉ xác nhận được khi có lần tạo thật.",
+    "Nhãn tiếng Anh để dự phòng khi Flow đổi ngôn ngữ, chưa kiểm chứng.",
+    "{value} được thay bằng giá trị cần chọn. 'name' và 'text' là biểu thức chính quy (không phân biệt hoa thường).",
+    "Giao diện tiếng Anh thấy ngày 30/11/2026 (15:06–15:10): nút cài đặt 'Settings trigger' (nút 'Settings' trên thanh trên là cài đặt tài khoản, KHÔNG phải), nút tạo 'Start generation', hộp thoại giới thiệu \"What's new\" che trang dự án.",
+    "Thành phần (ảnh tham chiếu): nút '+', nút tải lên, mục ảnh trong bộ chọn và chip ảnh trên ô prompt lấy từ giao diện Flow thật ngày 30/11/2026 (tải ảnh, gắn ảnh, đọc chi phí; chưa bấm tạo)."
+  ],
+  "logged_in_marker": [
+    {
+      "role": "button",
+      "name": "^(dự án mới|new project)$"
+    },
+    {
+      "role": "textbox",
+      "name": "^(bạn muốn tạo những gì|what do you want to create)"
+    }
+  ],
+  "signed_out_marker": [
+    {
+      "role": "button",
+      "name": "^(sign in|đăng nhập)"
+    },
+    {
+      "role": "link",
+      "name": "^(sign in|đăng nhập)"
+    },
+    {
+      "role": "button",
+      "name": "^(create with (google )?flow|tạo bằng (google )?flow)$"
+    }
+  ],
+  "intro_dialog": [
+    {
+      "role": "dialog",
+      "name": "^(what.s new|có gì mới|tính năng mới)"
+    }
+  ],
+  "new_project": [
+    {
+      "role": "button",
+      "name": "^(dự án mới|new project)$"
+    }
+  ],
+  "project_ready": [
+    {
+      "role": "textbox",
+      "name": "^(bạn muốn tạo những gì|what do you want to create)"
+    }
+  ],
+  "prompt_box": [
+    {
+      "role": "textbox",
+      "name": "^(bạn muốn tạo những gì|what do you want to create)"
+    }
+  ],
+  "settings_opener": [
+    {
+      "role": "button",
+      "name": "^(điều kiện kích hoạt cài đặt|settings trigger)"
+    }
+  ],
+  "mode_video": [
+    {
+      "role": "radio",
+      "name": "^video$"
+    }
+  ],
+  "aspect_option": [
+    {
+      "role": "radio",
+      "name": "^{value}$"
+    }
+  ],
+  "model_opener": [
+    {
+      "role": "button",
+      "name": "^(chọn nhóm mô hình|select model)"
+    }
+  ],
+  "model_option": [
+    {
+      "role": "menuitem",
+      "name": "^{value}"
+    },
+    {
+      "role": "menuitemradio",
+      "name": "^{value}"
+    }
+  ],
+  "compose_option": [
+    {
+      "role": "radio",
+      "name": "^{value}$"
+    }
+  ],
+  "settings_radio": [
+    {
+      "role": "radio"
+    }
+  ],
+  "model_any_option": [
+    {
+      "role": "menuitem"
+    },
+    {
+      "role": "menuitemradio"
+    }
+  ],
+  "audio_control": [
+    {
+      "role": "switch",
+      "name": "(âm thanh|audio|sound)"
+    },
+    {
+      "role": "checkbox",
+      "name": "(âm thanh|audio|sound)"
+    }
+  ],
+  "resolution_option": [
+    {
+      "role": "radio",
+      "name": "^{value}\\b"
+    }
+  ],
+  "outputs_option": [
+    {
+      "role": "radio",
+      "name": "^{value}$"
+    }
+  ],
+  "duration_label": [
+    {
+      "text": "^(độ dài|duration)\\s*\\d+\\s*(giây|s)"
+    }
+  ],
+  "duration_option": [
+    {
+      "role": "radio",
+      "name": "^{value}\\s*(giây|s)$"
+    }
+  ],
+  "duration_slider": [
+    {
+      "role": "slider",
+      "name": "^(độ dài|duration)"
+    }
+  ],
+  "credit_cost": [
+    {
+      "role": "link",
+      "name": "^\\d+\\s*(tín dụng|credits?)$"
+    }
+  ],
+  "generate_button": [
+    {
+      "role": "button",
+      "name": "^(bắt đầu tạo|start generation|generate|create)$"
+    }
+  ],
+  "result_tile": [
+    {
+      "css": "flow-grid-tile-container"
+    }
+  ],
+  "tile_ready": [
+    {
+      "css": "img[alt='Hình thu nhỏ của video đã tạo'], img[alt='Generated video thumbnail'], video"
+    }
+  ],
+  "tile_failed": [
+    {
+      "text": "(không (thể )?tạo được|đã xảy ra lỗi|thất bại|lỗi khi tạo|failed|something went wrong|couldn't generate)"
+    }
+  ],
+  "tile_more": [
+    {
+      "role": "button",
+      "name": "^(tuỳ chọn khác|tùy chọn khác|more)"
+    }
+  ],
+  "download_menu": [
+    {
+      "role": "menuitem",
+      "name": "(tải xuống|download)"
+    }
+  ],
+  "download_option": [
+    {
+      "role": "menuitem",
+      "name": "{value}"
+    }
+  ],
+  "ingredient_add": [
+    {
+      "role": "button",
+      "name": "^(thêm thành phần vào ô nhập câu lệnh|add ingredients?)"
+    }
+  ],
+  "ingredient_upload": [
+    {
+      "role": "button",
+      "name": "(tải nội dung nghe nhìn lên|upload media)"
+    }
+  ],
+  "ingredient_option": [
+    {
+      "role": "option",
+      "name": "{value}"
+    }
+  ],
+  "ingredient_confirm": [
+    {
+      "role": "button",
+      "name": "^(add to prompt|thêm vào (ô )?(câu lệnh|lời nhắc|prompt))$"
+    }
+  ],
+  "ingredient_chip": [
+    {
+      "css": "button[aria-label='Thành phần'] img, button[aria-label='Ingredient'] img"
+    }
+  ]
+}

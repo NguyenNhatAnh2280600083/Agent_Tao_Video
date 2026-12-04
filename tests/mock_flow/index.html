@@ -1,0 +1,379 @@
+<!doctype html>
+<!--
+  TRANG GIẢ LẬP CHỈ DÙNG TRONG KIỂM THỬ TỰ ĐỘNG.
+  Không phải Google Flow. Cấu trúc dựng theo những gì quan sát được trên Flow thật (giao diện tiếng Việt,
+  30/11/2026): nút 'Dự án mới', ô 'Bạn muốn tạo những gì?', bảng cài đặt mở bằng 'Điều kiện kích hoạt cài đặt'
+  (radio, menu model, thanh trượt 'Độ dài', liên kết 'N tín dụng'), ô <flow-grid-tile-container> có ảnh thu nhỏ,
+  menu chuột phải 'Tải xuống' -> 'Kích thước gốc'.
+  Bộ chọn thành phần (nút '+', 'Tải nội dung nghe nhìn lên', mục 'image <tên file> Hình ảnh', chip ảnh trên ô prompt
+  mất sau khi tải lại trang) dựng theo Flow thật ngày 30/11/2026; trên trang giả lập ảnh tải lên KHÔNG thành ô lưới.
+  Phần CHƯA THẤY trên Flow thật và chỉ là phỏng đoán ở đây: ô lúc đang tạo, ô thất bại, thông báo hết credit.
+  Đạt kiểm thử trên trang này KHÔNG chứng minh bộ điều khiển chạy được trên Flow thật.
+  Chế độ qua tham số ?mode=: normal | late | captcha | nocredit | dupgen | fail | othermodel | nomodel | noslider
+  Ràng buộc theo model (giả lập theo tài liệu Flow, KHÔNG phải dữ liệu đọc từ Flow thật):
+  Omni 1.2 Flash 360p 3–10 giây, 720p 3–15 giây; Veo 3.1 - Lite chỉ 720p, 4/6/8 giây, 10 tín dụng mỗi kết quả.
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mock Flow (test only)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; }
+  [hidden] { display: none !important; }
+  flow-grid-tile-container { display: block; border: 1px solid #999; margin: 8px 0; padding: 8px; width: 260px; }
+  flow-grid-tile-container img { width: 120px; height: 200px; background: #333; display: block; }
+  #panel { border: 1px solid #333; padding: 8px; width: 360px; }
+  [role=menu] { border: 1px solid #333; padding: 4px; width: 260px; background: #fff; }
+  [role=menuitem] { padding: 4px; cursor: pointer; }
+  [role=radio][aria-checked=true] { font-weight: bold; }
+  [role=textbox] { border: 1px solid #333; min-height: 60px; width: 400px; }
+  iframe { width: 300px; height: 200px; }
+  .chip-image { width: 50px; height: 50px; display: inline-block; background: #888; }
+  [role=option] { padding: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<div id="home">
+  <h1>Mock Flow</h1>
+  <button id="newp">Dự án mới</button>
+</div>
+<div id="project" hidden>
+  <div id="tiles"></div>
+  <div id="chips"></div>
+  <div role="textbox" contenteditable="true" aria-label="Bạn muốn tạo những gì?"><p></p></div>
+  <button id="ingadd" aria-label="Thêm thành phần vào ô nhập câu lệnh">+</button>
+  <div id="picker" hidden>
+    <button id="ingupload">Tải nội dung nghe nhìn lên</button>
+    <input type="file" id="ingfile" accept="image/*" hidden>
+    <div id="ingopts"></div>
+  </div>
+  <button id="opener" aria-label="Điều kiện kích hoạt cài đặt"><span id="summary"></span></button>
+  <span id="gens"></span>
+  <div id="panel" hidden>
+    <div role="radiogroup" data-group="mode">
+      <button role="radio" data-v="image">Hình ảnh</button>
+      <button role="radio" data-v="video">Video</button>
+    </div>
+    <div role="radiogroup" data-group="compose">
+      <button role="radio" data-v="frames">Khung hình</button>
+      <button role="radio" data-v="ingredients">Thành phần</button>
+    </div>
+    <div role="radiogroup" data-group="ratio">
+      <button role="radio" data-v="16:9">16:9</button>
+      <button role="radio" data-v="9:16">9:16</button>
+    </div>
+    <button id="modelbtn" aria-label="Chọn nhóm mô hình"></button>
+    <div role="radiogroup" data-group="resolution">
+      <button role="radio" data-v="360p">360p <span>360p tạo nhanh hơn ở độ phân giải thấp hơn</span></button>
+      <button role="radio" data-v="720p">720p</button>
+    </div>
+    <div id="durlabel"></div>
+    <input type="range" id="dur" aria-label="Độ dài" min="0" max="0" step="1">
+    <div role="radiogroup" data-group="secs" id="secs" hidden>
+      <button role="radio" data-v="4">4 giây</button>
+      <button role="radio" data-v="6">6 giây</button>
+      <button role="radio" data-v="8">8 giây</button>
+      <button role="radio" data-v="10">10 giây</button>
+    </div>
+    <div role="radiogroup" data-group="outputs">
+      <button role="radio" data-v="1">x1</button>
+      <button role="radio" data-v="2">x2</button>
+      <button role="radio" data-v="3">x3</button>
+      <button role="radio" data-v="4">x4</button>
+    </div>
+    <div>Quá trình tạo sẽ tốn <a href="#" id="cost"></a></div>
+  </div>
+  <div id="modelmenu" role="menu" hidden>
+    <div role="menuitem" data-model="Omni 1.2 Flash">Omni 1.2 Flash</div>
+    <div role="menuitem" data-model="Omni 1.1 Flash">Omni 1.1 Flash Sẽ ngừng hoạt động vào ngày 5 thg 12</div>
+    <div role="menuitem" data-model="Veo 3.1 - Lite" id="veoitem">Veo 3.1 - Lite</div>
+  </div>
+  <div>Bạn còn 1000 tín dụng</div>
+  <div id="menu" role="menu" hidden></div>
+  <div id="submenu" role="menu" hidden></div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "normal";
+const loadedAt = Date.now();
+// Mặc định giống Flow thật lúc mở dự án mới: Video · 720p · 8 giây x2.
+const state = { mode: "video", compose: "ingredients", ratio: "16:9", resolution: "720p", outputs: "2",
+                model: mode === "othermodel" ? "Veo 3.1 - Lite" : "Omni 1.2 Flash", seconds: 8 };
+
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const MODELS = {
+  "Omni 1.2 Flash": { durations: { "360p": range(3, 10), "720p": range(3, 15) }, perSecond: { "360p": 1, "720p": 3 } },
+  "Omni 1.1 Flash": { durations: { "360p": range(4, 8), "720p": range(4, 8) }, perSecond: { "360p": 1, "720p": 3 } },
+  "Veo 3.1 - Lite": { durations: { "720p": [4, 6, 8] }, flat: 10 },
+};
+if (mode === "nomodel") document.getElementById("veoitem").remove();
+// noslider: giống Flow thật (30/11/2026) — Omni 1.1 Flash chọn thời lượng bằng nút "4 giây"...; Veo 3.1 - Lite
+// không hiện lựa chọn thời lượng lẫn độ phân giải.
+if (mode === "noslider") {
+  MODELS["Omni 1.1 Flash"] = { durations: { "360p": [4, 6, 8, 10], "720p": [4, 6, 8, 10] },
+                               perSecond: { "360p": 1, "720p": 3 }, durationControl: "radio" };
+  MODELS["Veo 3.1 - Lite"] = { ...MODELS["Veo 3.1 - Lite"], durationControl: "none", hideResolution: true };
+}
+const durations = () => MODELS[state.model].durations[state.resolution];
+function fit() {
+  // Đổi model/độ phân giải: Flow chọn lại giá trị gần nhất còn hợp lệ.
+  const spec = MODELS[state.model];
+  if (!spec.durations[state.resolution]) state.resolution = Object.keys(spec.durations).pop();
+  const list = durations();
+  if (!list.includes(state.seconds)) {
+    state.seconds = list.reduce((a, b) => Math.abs(b - state.seconds) < Math.abs(a - state.seconds) ? b : a);
+  }
+}
+
+function store(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+}
+function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+const promptBox = () => document.querySelector("[role=textbox]");
+
+function render() {
+  fit();
+  document.querySelectorAll("[data-group]").forEach(group => {
+    group.querySelectorAll("[role=radio]").forEach(o =>
+      o.setAttribute("aria-checked", String(o.dataset.v === state[group.dataset.group])));
+  });
+  document.querySelectorAll("[data-group=resolution] [role=radio]").forEach(o => {
+    if (MODELS[state.model].durations[o.dataset.v]) o.removeAttribute("aria-disabled");
+    else o.setAttribute("aria-disabled", "true");
+  });
+  document.getElementById("modelbtn").textContent = state.model;
+  document.getElementById("durlabel").textContent = "Độ dài " + state.seconds + " giây";
+  const slider = document.getElementById("dur");
+  const ctl = MODELS[state.model].durationControl || "slider";
+  slider.hidden = ctl !== "slider";
+  document.getElementById("durlabel").hidden = ctl !== "slider";
+  document.getElementById("secs").hidden = ctl !== "radio";
+  document.querySelector("[data-group=resolution]").hidden = !!MODELS[state.model].hideResolution;
+  document.querySelectorAll("#secs [role=radio]").forEach(o =>
+    o.setAttribute("aria-checked", String(parseInt(o.dataset.v, 10) === state.seconds)));
+  slider.max = String(durations().length - 1);
+  slider.value = String(durations().indexOf(state.seconds));
+  const spec = MODELS[state.model];
+  const each = spec.flat ?? state.seconds * spec.perSecond[state.resolution];
+  document.getElementById("cost").textContent = (each * parseInt(state.outputs, 10)) + " tín dụng";
+  document.getElementById("summary").textContent = state.mode === "video"
+    ? "Video · " + state.resolution + " · " + state.seconds + " giây x" + state.outputs
+    : "🍌 Nano Banana 2.1 x" + state.outputs;
+  const empty = !promptBox().innerText.trim();
+  document.querySelectorAll(".gen").forEach(b => { b.disabled = empty; });
+}
+
+function closeMenus() {
+  for (const id of ["menu", "submenu", "modelmenu"]) document.getElementById(id).hidden = true;
+}
+
+let lastSignature = null;
+function renderTiles() {
+  // chế độ late: ô chỉ hiện sau khi tải lại trang (giả lập mất kết nối sau khi bấm)
+  const visible = store("mock_tiles", []).filter(t => !(mode === "late" && t.createdAt >= loadedAt));
+  const signature = JSON.stringify(visible.map(t => [t.id, Date.now() < t.readyAt]));
+  if (signature === lastSignature) return;  // không vẽ lại khi không có gì đổi
+  lastSignature = signature;
+  const box = document.getElementById("tiles");
+  box.innerHTML = "";
+  for (const tile of visible) {
+    const el = document.createElement("flow-grid-tile-container");
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", tile.title || tile.id);
+    if (Date.now() < tile.readyAt) {
+      el.textContent = "Đang tạo…";          // phỏng đoán: chưa có ảnh thu nhỏ nên chưa có mã
+    } else if (tile.failed) {
+      el.textContent = "Không tạo được";     // phỏng đoán
+    } else {
+      const img = document.createElement("img");
+      img.alt = "Hình thu nhỏ của video đã tạo";
+      img.src = "media/" + tile.id + "?w=120";
+      el.appendChild(img);
+      for (const label of ["Yêu thích", "Sử dụng lại câu lệnh", "Tuỳ chọn khác"]) {
+        const b = document.createElement("button");
+        b.setAttribute("aria-label", label);
+        b.textContent = "•";
+        if (label === "Tuỳ chọn khác") b.onclick = (e) => openMenu(e, tile);
+        el.appendChild(b);
+      }
+      el.addEventListener("contextmenu", (e) => { e.preventDefault(); openMenu(e, tile); });
+    }
+    box.appendChild(el);
+  }
+}
+
+function openMenu(event, tile) {
+  closeMenus();
+  const menu = document.getElementById("menu");
+  menu.innerHTML = "";
+  const item = document.createElement("div");
+  item.setAttribute("role", "menuitem");
+  item.textContent = "download Tải xuống";
+  item.onmouseenter = () => openSubmenu(tile);
+  item.onclick = () => openSubmenu(tile);
+  menu.appendChild(item);
+  menu.hidden = false;
+}
+
+function openSubmenu(tile) {
+  const sub = document.getElementById("submenu");
+  sub.innerHTML = "";
+  // Như Flow thật khi tạo ở 360p: "270p | Ảnh GIF động", "360p | Kích thước gốc", "720p | Đã tăng độ phân giải".
+  // Độ phân giải và nhãn nằm ở hai phần tử riêng. Nhãn được ghi ở dạng Unicode NFD để kiểm tra
+  // driver vẫn khớp khi chữ có dấu không ở dạng NFC (trên Flow thật, khớp theo tên trợ năng đã thất bại).
+  const upscaled = tile.resolution === "360p" ? "720p" : "1080p";
+  const options = [["270p", "Ảnh GIF động", "gif"], [tile.resolution, "Kích thước gốc", "native"],
+                   [upscaled, "Đã tăng độ phân giải", "paid"]];
+  for (const [res, label, kind] of options) {
+    const el = document.createElement("div");
+    el.setAttribute("role", "menuitem");
+    const a1 = document.createElement("span"); a1.textContent = res;
+    const a2 = document.createElement("div"); a2.textContent = label.normalize("NFD");
+    el.append(a1, a2);
+    el.onclick = () => {
+      if (kind === "paid") { save("mock_paid_download", true); return; }
+      if (kind === "gif") { save("mock_gif_download", true); return; }
+      const a = document.createElement("a");
+      a.href = "clip.mp4";
+      a.download = "mock_flow_clip.mp4";
+      document.body.appendChild(a);
+      a.click();
+      closeMenus();
+    };
+    sub.appendChild(el);
+  }
+  sub.hidden = false;
+}
+
+function generate() {
+  save("mock_clicks", store("mock_clicks", 0) + 1);
+  if (mode === "dupgen") return;
+  const tiles = store("mock_tiles", []);
+  tiles.push({ id: "t" + (tiles.length + 1), createdAt: Date.now(), readyAt: Date.now() + 1500,
+               failed: mode === "fail", prompt: promptBox().innerText, resolution: state.resolution,
+               ingredients: document.querySelectorAll("#chips .chip-container").length,
+               title: promptBox().innerText.slice(0, 40) });
+  save("mock_tiles", tiles);
+  renderTiles();
+}
+
+function showProject() {
+  document.getElementById("home").hidden = true;
+  document.getElementById("project").hidden = false;
+  const gens = document.getElementById("gens");
+  const count = mode === "dupgen" ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement("button");
+    b.className = "gen";
+    b.textContent = "Bắt đầu tạo";
+    b.onclick = generate;
+    gens.appendChild(b);
+  }
+  render();
+  renderTiles();
+}
+
+document.querySelectorAll("[data-group] [role=radio]").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.getAttribute("aria-disabled") === "true") return;
+    const group = btn.parentElement.dataset.group;
+    if (group === "secs") state.seconds = parseInt(btn.dataset.v, 10);
+    else state[group] = btn.dataset.v;
+    render();
+  };
+});
+document.getElementById("opener").onclick = () => {
+  const panel = document.getElementById("panel");
+  panel.hidden = !panel.hidden;
+  document.getElementById("modelmenu").hidden = true;
+};
+document.getElementById("modelbtn").onclick = () => { document.getElementById("modelmenu").hidden = false; };
+document.querySelectorAll("#modelmenu [role=menuitem]").forEach(item => {
+  item.onclick = () => {
+    state.model = item.dataset.model;
+    // Giả lập trường hợp chọn model làm đóng luôn bảng cài đặt.
+    document.getElementById("modelmenu").hidden = true;
+    document.getElementById("panel").hidden = true;
+    render();
+  };
+});
+document.getElementById("dur").addEventListener("input", (e) => {
+  state.seconds = durations()[parseInt(e.target.value, 10)];
+  render();
+});
+promptBox().addEventListener("input", render);
+function renderPicker() {
+  const box = document.getElementById("ingopts");
+  box.innerHTML = "";
+  for (const name of store("mock_assets", [])) {
+    const o = document.createElement("div");
+    o.setAttribute("role", "option");
+    o.textContent = "image " + name + " Hình ảnh";
+    const attach = () => {   // giao diện cũ: bấm mục ảnh là gắn ngay và đóng bộ chọn
+      document.getElementById("addprompt")?.remove();
+      const chip = document.createElement("button");
+      chip.className = "chip-container";
+      chip.setAttribute("aria-label", "Thành phần");
+      const img = document.createElement("img");
+      img.className = "chip-image";
+      img.alt = "Hình ảnh thành phần";
+      chip.appendChild(img);
+      document.getElementById("chips").appendChild(chip);
+      document.getElementById("picker").hidden = true;
+    };
+    // mode=addprompt: giao diện Flow 30/11/2026 — bấm ảnh chỉ mở bản xem trước, phải bấm 'Add to prompt'
+    o.onclick = mode !== "addprompt" ? attach : () => {
+      if (document.getElementById("addprompt")) return;
+      const b = document.createElement("button");
+      b.id = "addprompt";
+      b.textContent = "Add to prompt";
+      b.onclick = attach;
+      document.getElementById("picker").appendChild(b);
+    };
+    box.appendChild(o);
+  }
+}
+document.getElementById("ingadd").onclick = () => {
+  renderPicker();
+  const picker = document.getElementById("picker");
+  picker.hidden = !picker.hidden;
+};
+document.getElementById("ingupload").onclick = () => document.getElementById("ingfile").click();
+document.getElementById("ingfile").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  setTimeout(() => {
+    const assets = store("mock_assets", []);
+    if (!assets.includes(file.name)) assets.push(file.name);
+    save("mock_assets", assets);
+    renderPicker();
+  }, 800);
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeMenus(); document.getElementById("panel").hidden = true; }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[role=menu]") && !e.target.closest("button")) closeMenus();
+});
+
+document.getElementById("newp").onclick = () => {
+  save("mock_tiles", [{ id: "old1", createdAt: 0, readyAt: 0, failed: false, resolution: "720p", title: "Cũ" }]);
+  params.set("project", "p1");
+  history.pushState({}, "", "?" + params.toString());
+  showProject();
+};
+
+if (mode === "captcha") {
+  const frame = document.createElement("iframe");
+  frame.src = "recaptcha_bframe.html";
+  document.getElementById("banner").appendChild(frame);
+}
+if (mode === "nocredit") {
+  document.getElementById("banner").textContent = "Không đủ tín dụng để tạo video này.";
+}
+if (params.get("project")) showProject();
+setInterval(renderTiles, 500);
+</script>
+</body>
+</html>
